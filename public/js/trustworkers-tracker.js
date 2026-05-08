@@ -1,6 +1,11 @@
 (function () {
     const endpoint = "/api/track";
 
+    const trackingKey =
+        document.currentScript?.getAttribute("data-tracking-key") ||
+        window.TRUSTWORKERS_TRACKING_KEY ||
+        null;
+
     let sessionId = localStorage.getItem("tw_session_id");
 
     if (!sessionId) {
@@ -22,35 +27,41 @@ async function getGeoData() {
     }
 }
 
-async function sendEvent(data) {
+async function sendEvent(data = {}) {
+      const visitorId = localStorage.getItem("tw_visitor_id") || crypto.randomUUID();
 
+      if (!localStorage.getItem("tw_visitor_id")) {
+          localStorage.setItem("tw_visitor_id", visitorId);
+      }
 
-    const payload = {
-        session_id: sessionId,
-        page_url: window.location.href,
-        page_path: window.location.pathname,
-        page_title: document.title,
-        referrer: document.referrer || null,
-        consent_status: "accepted",
-        device_data: {
-            screen_width: window.screen.width,
-            screen_height: window.screen.height,
-            language: navigator.language,
-            timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
-        },
+      const payload = {
+          tracking_key: trackingKey,
+          session_id: sessionId,
+          visitor_id: visitorId,
+          page_url: window.location.href,
+          page_path: window.location.pathname,
+          page_title: document.title,
+          referrer: document.referrer || null,
+          consent_status: "accepted",
+          device_data: {
+              screen_width: window.screen.width,
+              screen_height: window.screen.height,
+              language: navigator.language,
+              timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
+          },
+          ...data
+      };
 
-    };
-
-    fetch(endpoint, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            "Accept": "application/json"
-        },
-        body: JSON.stringify(payload),
-        keepalive: true
-    }).catch(() => {});
-}
+      fetch(endpoint, {
+          method: "POST",
+          headers: {
+              "Content-Type": "application/json",
+              "Accept": "application/json"
+          },
+          body: JSON.stringify(payload),
+          keepalive: true
+      }).catch(() => {});
+  }
 
     // PAGE VIEW
     sendEvent({

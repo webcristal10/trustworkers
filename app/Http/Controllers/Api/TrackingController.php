@@ -15,12 +15,30 @@ class TrackingController extends Controller
         $sessionUuid = $request->input('session_id') ?: (string) Str::uuid();
         $visitorUuid = $request->input('visitor_id');
 
+        $trackingKey = $request->input('tracking_key');
+        $website = null;
+
+        if ($trackingKey) {
+            $website = DB::table('websites')
+                ->where('tracking_key', $trackingKey)
+                ->where('is_active', true)
+                ->first();
+
+            if (! $website) {
+                return response()->json([
+                    'status' => 'invalid_tracking_key',
+                    'message' => 'Invalid or inactive tracking key.',
+                ], 403);
+            }
+        }
+
         $session = DB::table('visitor_sessions')->where('session_uuid', $sessionUuid)->first();
 
         if (! $session) {
             $sessionId = DB::table('visitor_sessions')->insertGetId([
                 'session_uuid' => $sessionUuid,
                 'visitor_uuid' => $visitorUuid,
+                'website_id' => $website ? $website->id : null,
                 'raw_ip_encrypted' => encrypt($request->ip()),
                 'ip_hash' => hash('sha256', $request->ip()),
                 'user_agent' => $request->userAgent(),
