@@ -104,6 +104,7 @@ if ($request->input('event_name') === 'heartbeat') {
 }
         \App\Jobs\ProcessTrackingEvent::dispatch([
             'session_id' => $sessionId,
+            'website_id' => $website ? $website->id : ($session->website_id ?? null),
             'visitor_uuid' => $visitorUuid,
             'lead_id' => $leadId,
             'event_name' => $request->input('event_name', 'page_view'),

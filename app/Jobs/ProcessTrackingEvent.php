@@ -20,6 +20,7 @@ class ProcessTrackingEvent implements ShouldQueue
         DB::table('visitor_events')->insert([
             'event_uuid' => (string) Str::uuid(),
             'session_id' => $this->payload['session_id'],
+            'website_id' => $this->payload['website_id'] ?? null,
             'visitor_uuid' => $this->payload['visitor_uuid'],
             'lead_id' => $this->payload['lead_id'],
             'event_name' => $this->payload['event_name'],
