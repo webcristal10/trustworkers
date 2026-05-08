@@ -61,10 +61,15 @@ class TrackingController extends Controller
             $sessionId = $session->id;
 
             DB::table('visitor_sessions')->where('id', $sessionId)->update([
+                'website_id' => $website ? $website->id : $session->website_id,
                 'last_page_url' => $request->input('page_url'),
                 'last_seen_at' => now(),
                 'updated_at' => now(),
             ]);
+
+            if ($website && empty($session->website_id)) {
+                $session->website_id = $website->id;
+            }
         }
 $lead = DB::table('leads')
     ->where('session_id', $sessionId)
