@@ -3,145 +3,212 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-
 
 class AnalyticsController extends Controller
 {
-    public function overview()
+    private function websiteId(Request $request): ?int
     {
-        $totalVisitors = DB::table('visitor_sessions')->count();
-        $totalLeads = DB::table('leads')->count();
+        if ($request->filled('website_id')) {
+            return (int) $request->query('website_id');
+        }
 
-        $conversionRate = $totalVisitors > 0
-            ? round(($totalLeads / $totalVisitors) * 100, 2)
-            : 0;
+        if ($request->filled('tracking_key')) {
+            return DB::table('websites')
+                ->where('tracking_key', $request->query('tracking_key'))
+                ->where('is_active', true)
+                ->value('id');
+        }
 
-        $activeUsers = DB::table('visitor_sessions')
-            ->where('last_seen_at', '>=', now()->subSeconds(10))
+        return DB::table('websites')
+            ->where('is_active', true)
+            ->orderBy('id')
+            ->value('id');
+    }
+
+    private function sessionsQuery(Request $request)
+    {
+        $query = DB::table('visitor_sessions');
+        $websiteId = $this->websiteId($request);
+
+        if ($websiteId) {
+            $query->where('website_id', $websiteId);
+        }
+
+        return $query;
+    }
+
+    private function eventsQuery(Request $request)
+    {
+        $query = DB::table('visitor_events');
+        $websiteId = $this->websiteId($request);
+
+        if ($websiteId) {
+            $query->where('website_id', $websiteId);
+        }
+
+        return $query;
+    }
+
+    private function leadsQuery(Request $request)
+    {
+        $query = DB::table('leads')
+            ->join('visitor_sessions', 'leads.session_id', '=', 'visitor_sessions.id')
+            ->select('leads.*');
+
+        $websiteId = $this->websiteId($request);
+
+        if ($websiteId) {
+            $query->where('visitor_sessions.website_id', $websiteId);
+        }
+
+        return $query;
+    }
+
+    public function overview(Request $request)
+    {
+        $totalVisitors = $this->sessionsQuery($request)->count();
+        $totalLeads = $this->leadsQuery($request)->count();
+
+        $activeUsers = $this->sessionsQuery($request)
+            ->where('last_seen_at', '>=', now()->subSeconds(40))
             ->count();
-
 
         return response()->json([
+            'website_id' => $this->websiteId($request),
             'total_visitors' => $totalVisitors,
             'total_leads' => $totalLeads,
-            'conversion_rate' => $conversionRate,
+            'conversion_rate' => $totalVisitors > 0 ? round(($totalLeads / $totalVisitors) * 100, 2) : 0,
             'active_users' => $activeUsers,
         ]);
-
     }
-    public function leadsBySection()
-{
-    $data = DB::table('leads')
-        ->select('source_section', DB::raw('COUNT(*) as total'))
-        ->groupBy('source_section')
-        ->orderByDesc('total')
-        ->get();
 
-    return response()->json($data);
-}
+    public function leadsBySection(Request $request)
+    {
+        return response()->json(
+            $this->leadsQuery($request)
+                ->select('leads.source_section', DB::raw('COUNT(*) as total'))
+                ->groupBy('leads.source_section')
+                ->orderByDesc('total')
+                ->get()
+        );
+    }
 
-public function topClicks()
-{
-    $data = DB::table('visitor_events')
-        ->select('element_text', DB::raw('COUNT(*) as total'))
-        ->where('event_name', 'like', '%click%')
-        ->whereNotNull('element_text')
-        ->groupBy('element_text')
-        ->orderByDesc('total')
-        ->limit(10)
-        ->get();
+    public function topClicks(Request $request)
+    {
+        return response()->json(
+            $this->eventsQuery($request)
+                ->select('element_text', DB::raw('COUNT(*) as total'))
+                ->where('event_name', 'like', '%click%')
+                ->whereNotNull('element_text')
+                ->groupBy('element_text')
+                ->orderByDesc('total')
+                ->limit(10)
+                ->get()
+        );
+    }
 
-    return response()->json($data);
-}
-public function topSections()
-{
-    $data = DB::table('visitor_events')
-        ->select('section_key', DB::raw('COUNT(*) as total'))
-        ->where('event_name', 'section_view')
-        ->whereNotNull('section_key')
-        ->groupBy('section_key')
-        ->orderByDesc('total')
-        ->get();
+    public function topSections(Request $request)
+    {
+        return response()->json(
+            $this->eventsQuery($request)
+                ->select('section_key', DB::raw('COUNT(*) as total'))
+                ->where('event_name', 'section_view')
+                ->whereNotNull('section_key')
+                ->groupBy('section_key')
+                ->orderByDesc('total')
+                ->get()
+        );
+    }
 
-    return response()->json($data);
-}
-public function conversionFunnel()
-{
-    $visitors = DB::table('visitor_sessions')->count();
+    public function conversionFunnel(Request $request)
+    {
+        $visitors = $this->sessionsQuery($request)->count();
 
-    $sectionViews = DB::table('visitor_events')
-        ->where('event_name', 'section_view')
-        ->count();
-
-    $clicks = DB::table('visitor_events')
-        ->where('event_name', 'like', '%click%')
-        ->count();
-
-    $leads = DB::table('leads')->count();
-
-    return response()->json([
-        [
-            'step' => 'Visitors',
-            'key' => 'visitors',
-            'total' => $visitors,
-            'rate_from_previous' => 100,
-        ],
-        [
-            'step' => 'Section Views',
-            'key' => 'section_views',
-            'total' => $sectionViews,
-            'rate_from_previous' => $visitors > 0 ? round(($sectionViews / $visitors) * 100, 2) : 0,
-        ],
-        [
-            'step' => 'Clicks',
-            'key' => 'clicks',
-            'total' => $clicks,
-            'rate_from_previous' => $sectionViews > 0 ? round(($clicks / $sectionViews) * 100, 2) : 0,
-        ],
-        [
-            'step' => 'Leads',
-            'key' => 'leads',
-            'total' => $leads,
-            'rate_from_previous' => $clicks > 0 ? round(($leads / $clicks) * 100, 2) : 0,
-        ],
-    ]);
-}
-public function sectionConversion()
-{
-    $sections = DB::table('visitor_events')
-        ->where('event_name', 'section_view')
-        ->whereNotNull('section_key')
-        ->distinct()
-        ->pluck('section_key');
-
-    $result = [];
-
-    foreach ($sections as $section) {
-
-        $views = DB::table('visitor_events')
+        $sectionViews = $this->eventsQuery($request)
             ->where('event_name', 'section_view')
-            ->where('section_key', $section)
             ->count();
 
-        $clicks = DB::table('visitor_events')
+        $clicks = $this->eventsQuery($request)
             ->where('event_name', 'like', '%click%')
-            ->where('section_key', $section)
             ->count();
 
-        $leads = DB::table('leads')
-            ->where('source_section', $section)
-            ->count();
+        $leads = $this->leadsQuery($request)->count();
 
-        $result[] = [
-            'section' => $section,
-            'views' => $views,
-            'clicks' => $clicks,
-            'leads' => $leads,
-            'conversion_rate' => $views > 0 ? round(($leads / $views) * 100, 2) : 0
-        ];
+        return response()->json([
+            [
+                'step' => 'Visitors',
+                'key' => 'visitors',
+                'total' => $visitors,
+                'rate_from_previous' => 100,
+            ],
+            [
+                'step' => 'Section Views',
+                'key' => 'section_views',
+                'total' => $sectionViews,
+                'rate_from_previous' => $visitors > 0 ? round(($sectionViews / $visitors) * 100, 2) : 0,
+            ],
+            [
+                'step' => 'Clicks',
+                'key' => 'clicks',
+                'total' => $clicks,
+                'rate_from_previous' => $sectionViews > 0 ? round(($clicks / $sectionViews) * 100, 2) : 0,
+            ],
+            [
+                'step' => 'Leads',
+                'key' => 'leads',
+                'total' => $leads,
+                'rate_from_previous' => $clicks > 0 ? round(($leads / $clicks) * 100, 2) : 0,
+            ],
+        ]);
     }
 
-    return response()->json($result);
-}
+    public function sectionConversion(Request $request)
+    {
+        $sections = $this->eventsQuery($request)
+            ->where('event_name', 'section_view')
+            ->whereNotNull('section_key')
+            ->distinct()
+            ->pluck('section_key');
+
+        $result = [];
+
+        foreach ($sections as $section) {
+            $views = $this->eventsQuery($request)
+                ->where('event_name', 'section_view')
+                ->where('section_key', $section)
+                ->count();
+
+            $clicks = $this->eventsQuery($request)
+                ->where('event_name', 'like', '%click%')
+                ->where('section_key', $section)
+                ->count();
+
+            $leads = $this->leadsQuery($request)
+                ->where('leads.source_section', $section)
+                ->count();
+
+            $result[] = [
+                'section' => $section,
+                'views' => $views,
+                'clicks' => $clicks,
+                'leads' => $leads,
+                'conversion_rate' => $views > 0 ? round(($leads / $views) * 100, 2) : 0,
+            ];
+        }
+
+        return response()->json($result);
+    }
+
+    public function liveActivity(Request $request)
+    {
+        return response()->json(
+            $this->eventsQuery($request)
+                ->latest()
+                ->limit(20)
+                ->select('event_name', 'event_category', 'page_path', 'section_key', 'created_at')
+                ->get()
+        );
+    }
 }

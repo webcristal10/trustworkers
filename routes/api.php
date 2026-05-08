@@ -16,6 +16,7 @@ Route::get('/analytics/top-clicks', [AnalyticsController::class, 'topClicks']);
 Route::get('/analytics/top-sections', [AnalyticsController::class, 'topSections']);
 Route::get('/analytics/conversion-funnel', [AnalyticsController::class, 'conversionFunnel']);
 Route::get('/analytics/section-conversion', [AnalyticsController::class, 'sectionConversion']);
+Route::get('/analytics/live-activity', [AnalyticsController::class, 'liveActivity']);
 
 Route::get('/active-users', function () {
     return [

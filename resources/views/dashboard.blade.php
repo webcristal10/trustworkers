@@ -191,8 +191,14 @@ fetch('/api/visitor-locations')
 
 <script>
 
+const websiteId = new URLSearchParams(window.location.search).get('website_id') || 1;
+
+function api(path) {
+    return `${path}?website_id=${websiteId}`;
+}
+
 async function loadOverview() {
-    const res = await fetch('/api/analytics/overview');
+    const res = await fetch(api('/api/analytics/overview'));
     const data = await res.json();
 
     document.getElementById('visitors').innerText = data.total_visitors;
@@ -202,7 +208,7 @@ async function loadOverview() {
 }
 
 async function loadFunnel() {
-    const res = await fetch('/api/analytics/conversion-funnel');
+    const res = await fetch(api('/api/analytics/conversion-funnel'));
     const data = await res.json();
 
     new Chart(document.getElementById('funnelChart'), {
@@ -219,7 +225,7 @@ async function loadFunnel() {
 }
 
 async function loadSections() {
-    const res = await fetch('/api/analytics/top-sections');
+    const res = await fetch(api('/api/analytics/top-sections'));
     const data = await res.json();
 
     new Chart(document.getElementById('sectionChart'), {
@@ -244,7 +250,7 @@ setInterval(loadOverview, 3000);
 
 
 async function loadActivity() {
-    const res = await fetch('/api/analytics/live-activity');
+    const res = await fetch(api('/api/analytics/live-activity'));
     const data = await res.json();
 
     const list = document.getElementById('activity');
