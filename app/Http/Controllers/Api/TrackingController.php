@@ -84,8 +84,7 @@ if ($request->input('event_name') === 'heartbeat') {
         'session_id' => $sessionUuid,
     ]);
 }
-        DB::table('visitor_events')->insert([
-            'event_uuid' => (string) Str::uuid(),
+        \App\Jobs\ProcessTrackingEvent::dispatch([
             'session_id' => $sessionId,
             'visitor_uuid' => $visitorUuid,
             'lead_id' => $leadId,
@@ -103,13 +102,10 @@ if ($request->input('event_name') === 'heartbeat') {
             'utm_campaign' => $request->input('utm.campaign'),
             'utm_content' => $request->input('utm.content'),
             'utm_term' => $request->input('utm.term'),
-            'event_data' => json_encode($request->input('event_data', [])),
-            'performance_data' => json_encode($request->input('performance_data', [])),
-            'device_data' => json_encode($request->input('device_data', [])),
-            'geo_data' => json_encode($geoData),
-            'occurred_at' => now(),
-            'created_at' => now(),
-            'updated_at' => now(),
+            'event_data' => $request->input('event_data', []),
+            'performance_data' => $request->input('performance_data', []),
+            'device_data' => $request->input('device_data', []),
+            'geo_data' => $geoData,
         ]);
 
         return response()->json([
