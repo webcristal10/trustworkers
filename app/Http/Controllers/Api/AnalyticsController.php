@@ -166,35 +166,47 @@ class AnalyticsController extends Controller
 
     public function sectionConversion(Request $request)
     {
-        $sections = $this->eventsQuery($request)
+        $views = $this->eventsQuery($request)
+            ->select('section_key', DB::raw('COUNT(*) as views'))
             ->where('event_name', 'section_view')
             ->whereNotNull('section_key')
-            ->distinct()
-            ->pluck('section_key');
+            ->groupBy('section_key')
+            ->pluck('views', 'section_key');
+
+        $clicks = $this->eventsQuery($request)
+            ->select('section_key', DB::raw('COUNT(*) as clicks'))
+            ->where('event_name', 'like', '%click%')
+            ->whereNotNull('section_key')
+            ->groupBy('section_key')
+            ->pluck('clicks', 'section_key');
+
+        $leads = $this->leadsQuery($request)
+            ->select('leads.source_section', DB::raw('COUNT(*) as leads'))
+            ->whereNotNull('leads.source_section')
+            ->groupBy('leads.source_section')
+            ->pluck('leads', 'source_section');
+
+        $sections = collect($views->keys())
+            ->merge($clicks->keys())
+            ->merge($leads->keys())
+            ->unique()
+            ->values();
 
         $result = [];
 
         foreach ($sections as $section) {
-            $views = $this->eventsQuery($request)
-                ->where('event_name', 'section_view')
-                ->where('section_key', $section)
-                ->count();
-
-            $clicks = $this->eventsQuery($request)
-                ->where('event_name', 'like', '%click%')
-                ->where('section_key', $section)
-                ->count();
-
-            $leads = $this->leadsQuery($request)
-                ->where('leads.source_section', $section)
-                ->count();
+            $viewCount = (int) ($views[$section] ?? 0);
+            $clickCount = (int) ($clicks[$section] ?? 0);
+            $leadCount = (int) ($leads[$section] ?? 0);
 
             $result[] = [
                 'section' => $section,
-                'views' => $views,
-                'clicks' => $clicks,
-                'leads' => $leads,
-                'conversion_rate' => $views > 0 ? round(($leads / $views) * 100, 2) : 0,
+                'views' => $viewCount,
+                'clicks' => $clickCount,
+                'leads' => $leadCount,
+                'conversion_rate' => $viewCount > 0
+                    ? round(($leadCount / $viewCount) * 100, 2)
+                    : 0,
             ];
         }
 
