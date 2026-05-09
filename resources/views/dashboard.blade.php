@@ -4,9 +4,213 @@
     <meta charset="UTF-8">
     <title>Trustworkers Analytics</title>
 
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js">
+
+async function loadInsights() {
+    try {
+        const res = await fetch(api('/api/analytics/insights'));
+        const data = await res.json();
+
+        const container = document.getElementById('smartInsights');
+
+        if (!container) return;
+
+        container.innerHTML = '';
+
+        data.forEach(item => {
+
+            let bg = '#0f172a';
+            let border = '#1e293b';
+            let glow = 'rgba(59,130,246,.15)';
+            let icon = '📊';
+
+            if (item.level === 'success') {
+                bg = 'rgba(34,197,94,.08)';
+                border = 'rgba(34,197,94,.25)';
+                glow = 'rgba(34,197,94,.15)';
+                icon = '🚀';
+            }
+
+            if (item.level === 'warning') {
+                bg = 'rgba(245,158,11,.08)';
+                border = 'rgba(245,158,11,.25)';
+                glow = 'rgba(245,158,11,.15)';
+                icon = '⚠️';
+            }
+
+            if (item.level === 'danger') {
+                bg = 'rgba(239,68,68,.08)';
+                border = 'rgba(239,68,68,.25)';
+                glow = 'rgba(239,68,68,.15)';
+                icon = '🔥';
+            }
+
+            const card = document.createElement('div');
+
+            card.style.background = bg;
+            card.style.border = `1px solid ${border}`;
+            card.style.borderRadius = '18px';
+            card.style.padding = '18px';
+            card.style.boxShadow = `0 10px 40px ${glow}`;
+            card.style.backdropFilter = 'blur(12px)';
+            card.style.transition = '.25s ease';
+
+            card.innerHTML = `
+                <div style="
+                    display:flex;
+                    align-items:center;
+                    justify-content:space-between;
+                    margin-bottom:12px;
+                ">
+                    <div style="
+                        font-size:14px;
+                        color:#cbd5e1;
+                        font-weight:600;
+                    ">
+                        ${item.title}
+                    </div>
+
+                    <div style="font-size:22px;">
+                        ${icon}
+                    </div>
+                </div>
+
+                <div style="
+                    color:white;
+                    font-size:15px;
+                    line-height:1.6;
+                    margin-bottom:12px;
+                ">
+                    ${item.message}
+                </div>
+
+                <div style="
+                    color:#94a3b8;
+                    font-size:12px;
+                    border-top:1px solid rgba(255,255,255,.06);
+                    padding-top:10px;
+                ">
+                    AI-powered optimization insight
+                </div>
+            `;
+
+            container.appendChild(card);
+        });
+
+    } catch (e) {
+        console.error(e);
+    }
+}
+
+loadInsights();
+setInterval(loadInsights, 5000);
+
+
+</script>
     <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
-<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet/dist/leaflet.js">
+
+async function loadInsights() {
+    try {
+        const res = await fetch(api('/api/analytics/insights'));
+        const data = await res.json();
+
+        const container = document.getElementById('smartInsights');
+
+        if (!container) return;
+
+        container.innerHTML = '';
+
+        data.forEach(item => {
+
+            let bg = '#0f172a';
+            let border = '#1e293b';
+            let glow = 'rgba(59,130,246,.15)';
+            let icon = '📊';
+
+            if (item.level === 'success') {
+                bg = 'rgba(34,197,94,.08)';
+                border = 'rgba(34,197,94,.25)';
+                glow = 'rgba(34,197,94,.15)';
+                icon = '🚀';
+            }
+
+            if (item.level === 'warning') {
+                bg = 'rgba(245,158,11,.08)';
+                border = 'rgba(245,158,11,.25)';
+                glow = 'rgba(245,158,11,.15)';
+                icon = '⚠️';
+            }
+
+            if (item.level === 'danger') {
+                bg = 'rgba(239,68,68,.08)';
+                border = 'rgba(239,68,68,.25)';
+                glow = 'rgba(239,68,68,.15)';
+                icon = '🔥';
+            }
+
+            const card = document.createElement('div');
+
+            card.style.background = bg;
+            card.style.border = `1px solid ${border}`;
+            card.style.borderRadius = '18px';
+            card.style.padding = '18px';
+            card.style.boxShadow = `0 10px 40px ${glow}`;
+            card.style.backdropFilter = 'blur(12px)';
+            card.style.transition = '.25s ease';
+
+            card.innerHTML = `
+                <div style="
+                    display:flex;
+                    align-items:center;
+                    justify-content:space-between;
+                    margin-bottom:12px;
+                ">
+                    <div style="
+                        font-size:14px;
+                        color:#cbd5e1;
+                        font-weight:600;
+                    ">
+                        ${item.title}
+                    </div>
+
+                    <div style="font-size:22px;">
+                        ${icon}
+                    </div>
+                </div>
+
+                <div style="
+                    color:white;
+                    font-size:15px;
+                    line-height:1.6;
+                    margin-bottom:12px;
+                ">
+                    ${item.message}
+                </div>
+
+                <div style="
+                    color:#94a3b8;
+                    font-size:12px;
+                    border-top:1px solid rgba(255,255,255,.06);
+                    padding-top:10px;
+                ">
+                    AI-powered optimization insight
+                </div>
+            `;
+
+            container.appendChild(card);
+        });
+
+    } catch (e) {
+        console.error(e);
+    }
+}
+
+loadInsights();
+setInterval(loadInsights, 5000);
+
+
+</script>
 <script>
 fetch('/api/visitor-locations')
     .then(res => res.json())
@@ -23,6 +227,108 @@ fetch('/api/visitor-locations')
             .bindPopup(loc.city || 'Unknown');
         });
     });
+
+
+async function loadInsights() {
+    try {
+        const res = await fetch(api('/api/analytics/insights'));
+        const data = await res.json();
+
+        const container = document.getElementById('smartInsights');
+
+        if (!container) return;
+
+        container.innerHTML = '';
+
+        data.forEach(item => {
+
+            let bg = '#0f172a';
+            let border = '#1e293b';
+            let glow = 'rgba(59,130,246,.15)';
+            let icon = '📊';
+
+            if (item.level === 'success') {
+                bg = 'rgba(34,197,94,.08)';
+                border = 'rgba(34,197,94,.25)';
+                glow = 'rgba(34,197,94,.15)';
+                icon = '🚀';
+            }
+
+            if (item.level === 'warning') {
+                bg = 'rgba(245,158,11,.08)';
+                border = 'rgba(245,158,11,.25)';
+                glow = 'rgba(245,158,11,.15)';
+                icon = '⚠️';
+            }
+
+            if (item.level === 'danger') {
+                bg = 'rgba(239,68,68,.08)';
+                border = 'rgba(239,68,68,.25)';
+                glow = 'rgba(239,68,68,.15)';
+                icon = '🔥';
+            }
+
+            const card = document.createElement('div');
+
+            card.style.background = bg;
+            card.style.border = `1px solid ${border}`;
+            card.style.borderRadius = '18px';
+            card.style.padding = '18px';
+            card.style.boxShadow = `0 10px 40px ${glow}`;
+            card.style.backdropFilter = 'blur(12px)';
+            card.style.transition = '.25s ease';
+
+            card.innerHTML = `
+                <div style="
+                    display:flex;
+                    align-items:center;
+                    justify-content:space-between;
+                    margin-bottom:12px;
+                ">
+                    <div style="
+                        font-size:14px;
+                        color:#cbd5e1;
+                        font-weight:600;
+                    ">
+                        ${item.title}
+                    </div>
+
+                    <div style="font-size:22px;">
+                        ${icon}
+                    </div>
+                </div>
+
+                <div style="
+                    color:white;
+                    font-size:15px;
+                    line-height:1.6;
+                    margin-bottom:12px;
+                ">
+                    ${item.message}
+                </div>
+
+                <div style="
+                    color:#94a3b8;
+                    font-size:12px;
+                    border-top:1px solid rgba(255,255,255,.06);
+                    padding-top:10px;
+                ">
+                    AI-powered optimization insight
+                </div>
+            `;
+
+            container.appendChild(card);
+        });
+
+    } catch (e) {
+        console.error(e);
+    }
+}
+
+loadInsights();
+setInterval(loadInsights, 5000);
+
+
 </script>
 
     <style>
@@ -121,6 +427,89 @@ fetch('/api/visitor-locations')
     transform: translateY(-4px);
     box-shadow: 0 10px 30px rgba(34,197,94,0.2);
 }
+
+        .journey-card {
+            background: radial-gradient(circle at top left, rgba(34,197,94,0.16), transparent 35%),
+                        linear-gradient(145deg, #020617, #0f172a);
+            border: 1px solid rgba(34,197,94,0.22);
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 14px;
+            box-shadow: 0 12px 35px rgba(0,0,0,0.28);
+        }
+
+        .journey-head {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .journey-title {
+            font-size: 14px;
+            color: #e2e8f0;
+            font-weight: 700;
+        }
+
+        .journey-meta {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-top: 4px;
+        }
+
+        .journey-badge {
+            font-size: 11px;
+            padding: 5px 9px;
+            border-radius: 999px;
+            background: rgba(34,197,94,0.12);
+            color: #86efac;
+            border: 1px solid rgba(34,197,94,0.25);
+            white-space: nowrap;
+        }
+
+        .journey-badge.hot {
+            background: rgba(239,68,68,0.14);
+            color: #fca5a5;
+            border-color: rgba(239,68,68,0.3);
+        }
+
+        .journey-timeline {
+            display: grid;
+            gap: 9px;
+        }
+
+        .journey-step {
+            display: grid;
+            grid-template-columns: 18px 1fr;
+            gap: 10px;
+            align-items: flex-start;
+            color: #cbd5e1;
+            font-size: 13px;
+        }
+
+        .journey-dot {
+            width: 9px;
+            height: 9px;
+            margin-top: 5px;
+            border-radius: 50%;
+            background: #22c55e;
+            box-shadow: 0 0 16px rgba(34,197,94,0.75);
+        }
+
+        .journey-step small {
+            display: block;
+            color: #64748b;
+            margin-top: 3px;
+            font-size: 11px;
+        }
+
+        .journey-empty {
+            color: #94a3b8;
+            font-size: 13px;
+            padding: 12px 0;
+        }
+
     </style>
 </head>
 
@@ -185,6 +574,46 @@ fetch('/api/visitor-locations')
     <h3>Visitor Locations</h3>
     <div id="map" style="height:300px; border-radius:12px; overflow:hidden;"></div>
 </div>
+
+
+<div class="box" style="margin-top:20px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:15px;">
+        <div>
+            <h3 style="margin:0;">AI Conversion Insights</h3>
+            <p style="margin-top:6px;color:#94a3b8;font-size:13px;">
+                Real-time business intelligence & conversion optimization
+            </p>
+        </div>
+
+        <div style="
+            background:linear-gradient(135deg,#22c55e,#16a34a);
+            color:white;
+            padding:8px 14px;
+            border-radius:999px;
+            font-size:12px;
+            font-weight:600;
+            box-shadow:0 10px 30px rgba(34,197,94,.25);
+        ">
+            LIVE AI ANALYSIS
+        </div>
+    </div>
+
+    <div id="smartInsights" style="
+        display:grid;
+        grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+        gap:16px;
+    "></div>
+</div>
+
+
+<div class="box" style="margin-top:20px;">
+    <h3>Visitor Journey Intelligence</h3>
+    <p style="margin-top:-5px;color:#94a3b8;font-size:13px;">
+        See what visitors did before converting  pages, sections, clicks and lead actions.
+    </p>
+    <div id="journey-list"></div>
+</div>
+
     </div>
 
 </div>
@@ -303,6 +732,169 @@ async function loadMap() {
 
 loadMap();
 setInterval(loadMap, 5000);
+
+
+async function loadJourneys() {
+    const res = await fetch(api('/api/analytics/visitor-journeys'));
+    const data = await res.json();
+
+    const wrap = document.getElementById('journey-list');
+    if (!wrap) return;
+
+    wrap.innerHTML = '';
+
+    if (!data.length) {
+        wrap.innerHTML = '<div class="journey-empty">No visitor journey data yet.</div>';
+        return;
+    }
+
+    data.slice(0, 8).forEach(session => {
+        const card = document.createElement('div');
+        card.className = 'journey-card';
+
+        const converted = session.converted ? 'Converted Lead' : 'Browsing';
+        const badgeClass = session.converted ? 'journey-badge hot' : 'journey-badge';
+
+        const steps = (session.journey || []).slice(-8).map(step => {
+            const label = step.element_text || step.section || step.page_path || step.type;
+            const meta = [step.type, step.page_path, step.section ? 'Section: ' + step.section : null]
+                .filter(Boolean)
+                .join('  ');
+
+            return `
+                <div class="journey-step">
+                    <span class="journey-dot"></span>
+                    <div>
+                        ${label || 'Unknown activity'}
+                        <small>${meta}</small>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        card.innerHTML = `
+            <div class="journey-head">
+                <div>
+                    <div class="journey-title">Visitor ${String(session.visitor_uuid || '').slice(0, 8) || session.session_id}</div>
+                    <div class="journey-meta">
+                        ${session.landing_page_path || 'Unknown landing'}  ${session.event_count} events  ${session.lead_count} leads
+                    </div>
+                </div>
+                <span class="${badgeClass}">${converted}</span>
+            </div>
+            <div class="journey-timeline">
+                ${steps || '<div class="journey-empty">No activity steps found.</div>'}
+            </div>
+        `;
+
+        wrap.appendChild(card);
+    });
+}
+
+loadJourneys();
+setInterval(loadJourneys, 10000);
+
+
+
+
+async function loadInsights() {
+    try {
+        const res = await fetch(api('/api/analytics/insights'));
+        const data = await res.json();
+
+        const container = document.getElementById('smartInsights');
+
+        if (!container) return;
+
+        container.innerHTML = '';
+
+        data.forEach(item => {
+
+            let bg = '#0f172a';
+            let border = '#1e293b';
+            let glow = 'rgba(59,130,246,.15)';
+            let icon = '📊';
+
+            if (item.level === 'success') {
+                bg = 'rgba(34,197,94,.08)';
+                border = 'rgba(34,197,94,.25)';
+                glow = 'rgba(34,197,94,.15)';
+                icon = '🚀';
+            }
+
+            if (item.level === 'warning') {
+                bg = 'rgba(245,158,11,.08)';
+                border = 'rgba(245,158,11,.25)';
+                glow = 'rgba(245,158,11,.15)';
+                icon = '⚠️';
+            }
+
+            if (item.level === 'danger') {
+                bg = 'rgba(239,68,68,.08)';
+                border = 'rgba(239,68,68,.25)';
+                glow = 'rgba(239,68,68,.15)';
+                icon = '🔥';
+            }
+
+            const card = document.createElement('div');
+
+            card.style.background = bg;
+            card.style.border = `1px solid ${border}`;
+            card.style.borderRadius = '18px';
+            card.style.padding = '18px';
+            card.style.boxShadow = `0 10px 40px ${glow}`;
+            card.style.backdropFilter = 'blur(12px)';
+            card.style.transition = '.25s ease';
+
+            card.innerHTML = `
+                <div style="
+                    display:flex;
+                    align-items:center;
+                    justify-content:space-between;
+                    margin-bottom:12px;
+                ">
+                    <div style="
+                        font-size:14px;
+                        color:#cbd5e1;
+                        font-weight:600;
+                    ">
+                        ${item.title}
+                    </div>
+
+                    <div style="font-size:22px;">
+                        ${icon}
+                    </div>
+                </div>
+
+                <div style="
+                    color:white;
+                    font-size:15px;
+                    line-height:1.6;
+                    margin-bottom:12px;
+                ">
+                    ${item.message}
+                </div>
+
+                <div style="
+                    color:#94a3b8;
+                    font-size:12px;
+                    border-top:1px solid rgba(255,255,255,.06);
+                    padding-top:10px;
+                ">
+                    AI-powered optimization insight
+                </div>
+            `;
+
+            container.appendChild(card);
+        });
+
+    } catch (e) {
+        console.error(e);
+    }
+}
+
+loadInsights();
+setInterval(loadInsights, 5000);
 
 
 </script>
