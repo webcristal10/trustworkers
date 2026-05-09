@@ -10,11 +10,12 @@ return Application::configure(basePath: dirname(__DIR__))
         api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
     )
-    ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->alias([
-            'track.domain' => App\Http\Middleware\ValidateTrackingDomain::class,
-        ]);
-    })
+   ->withMiddleware(function (Middleware $middleware): void {
+    $middleware->alias([
+        'track.domain' => App\Http\Middleware\ValidateTrackingDomain::class,
+        'website.isolation' => App\Http\Middleware\EnforceWebsiteIsolation::class,
+    ]);
+})
     ->withExceptions(function (Exceptions $exceptions): void {
         //
     })->create();
